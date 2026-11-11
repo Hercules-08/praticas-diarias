@@ -25,6 +25,22 @@
             "price": 25.99,
             "category": "merch",
             "image": "media/chester.jpeg"
-        }
+        },
+        {
+        "id": "3",
+        "name": "Meteora",
+        "description": "Segundo álbum de estúdio dos Linkin Park.",
+        "price": 17.99,
+        "category": "cds",
+        "image": "media/meteora.png"
+    },
+    {
+        "id": "4",
+        "name": "Sweatshirt Linkin Park",
+        "description": "Sweatshirt oficial para fãs da banda.",
+        "price": 39.99,
+        "category": "merch",
+        "image": "media/sweatshirt.png"
+    }
     ]
 }

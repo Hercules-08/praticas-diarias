@@ -16,6 +16,16 @@ const lightboxImage = document.querySelector("#lightbox-image");
 const lightboxDescription = document.querySelector("#lightbox-description");
 const lightboxPrice = document.querySelector("#lightbox-price");
 const closeLightbox = document.querySelector("#close-lightbox");
+const searchInput = document.querySelector("#search-product");
+const relatedProducts = document.querySelector("#related-products");
+
+const CHAVE_FAVORITOS = "linkinParkFavoritos";
+
+const favoritos = new Set(
+    JSON.parse(
+        localStorage.getItem(CHAVE_FAVORITOS) || "[]"
+    )
+);
 
 // Guardar os dados carregados do JSON
 let catalogo = {
@@ -43,7 +53,7 @@ async function carregarCatalogo() {
 // Mostrar categorias, produtos e opções do formulário
         carregarCategorias();
         carregarProdutosNoSelect();
-        mostrarProdutos(catalogo.products);
+        atualizarCatalogoVisivel();
 
         loadingMessage.textContent = catalogo.products.length > 0 ? "": "Ainda não existem produtos no catálogo.";
 
@@ -128,26 +138,142 @@ function mostrarProdutos(produtos) {
             abrirLightbox(produto);
         });
 
-        corpo.append(titulo, descricao, preco, botao);
-        cartao.append(imagem, corpo);
-        coluna.appendChild(cartao);
-        productList.appendChild(coluna);
+        const botaoFavorito = document.createElement("button");
+
+        botaoFavorito.type = "button";
+        botaoFavorito.className = "btn btn-outline-danger mt-2";
+
+function atualizarBotaoFavorito() {
+    if (favoritos.has(String(produto.id))) {
+        botaoFavorito.textContent = "♥ Remover dos favoritos";
+        botaoFavorito.setAttribute(
+            "aria-pressed",
+            "true"
+        );
+    } else {
+        botaoFavorito.textContent = "♡ Adicionar aos favoritos";
+        botaoFavorito.setAttribute(
+            "aria-pressed",
+            "false"
+        );
+    }
+}
+
+    atualizarBotaoFavorito();
+
+    botaoFavorito.addEventListener("click", function() {
+    alternarFavorito(produto.id);
+    atualizarBotaoFavorito();
+});
+
+    corpo.append(
+    titulo,
+    descricao,
+    preco,
+    botao,
+    botaoFavorito,
+
+);
+
+    cartao.append(imagem, corpo);
+    coluna.appendChild(cartao);
+    productList.appendChild(coluna);
     });
+}
+
+function guardarFavoritos() {
+    localStorage.setItem(
+        CHAVE_FAVORITOS,
+        JSON.stringify([...favoritos])
+    );
+}
+
+function alternarFavorito(idProduto) {
+    const id = String(idProduto);
+
+    if (favoritos.has(id)) {
+        favoritos.delete(id);
+    } else {
+        favoritos.add(id);
+    }
+
+    guardarFavoritos();
 }
 
 
 // 5. Filtrar produtos quando a categoria muda
-categoryFilter.addEventListener("change", function() {
+function atualizarCatalogoVisivel() {
     const categoriaEscolhida = categoryFilter.value;
+    const pesquisa = searchInput.value
+        .trim()
+        .toLocaleLowerCase("pt-PT");
 
-    const produtosFiltrados = categoriaEscolhida === ""
-        ? catalogo.products
-        : catalogo.products.filter(function(produto) {
-            return produto.category === categoriaEscolhida;
-        });
+    const produtosFiltrados = catalogo.products.filter(
+        function(produto) {
+            const correspondeCategoria =
+                categoriaEscolhida === "" ||
+                produto.category === categoriaEscolhida;
+
+            const textoProduto =
+                `${produto.name} ${produto.description}`
+                    .toLocaleLowerCase("pt-PT");
+
+            const correspondePesquisa =
+                textoProduto.includes(pesquisa);
+
+            return correspondeCategoria && correspondePesquisa;
+        }
+    );
 
     mostrarProdutos(produtosFiltrados);
-});
+}
+
+categoryFilter.addEventListener(
+    "change",
+    atualizarCatalogoVisivel
+);
+
+searchInput.addEventListener(
+    "input",
+    atualizarCatalogoVisivel
+);
+
+function mostrarProdutosRelacionados(produtoAtual) {
+    relatedProducts.replaceChildren();
+
+    const relacionados = catalogo.products.filter(function(produto) {
+        return (
+            String(produto.category) === String(produtoAtual.category) &&
+            String(produto.id) !== String(produtoAtual.id)
+        );
+    });
+
+    console.log("Produto atual:", produtoAtual);
+    console.log("Produtos relacionados:", relacionados);
+
+    if (relacionados.length === 0) {
+        const mensagem = document.createElement("p");
+        mensagem.textContent =
+            "Não existem outros produtos nesta categoria.";
+
+        relatedProducts.appendChild(mensagem);
+        return;
+    }
+
+    relacionados.forEach(function(produto) {
+        const botao = document.createElement("button");
+
+        botao.type = "button";
+        botao.className = "btn btn-outline-light me-2 mb-2";
+        botao.textContent = produto.name;
+
+        botao.addEventListener("click", function() {
+            abrirLightbox(produto);
+        });
+
+        relatedProducts.appendChild(botao);
+    });
+}
 
 // 6. Abrir a lightbox com os detalhes de um produto
 function abrirLightbox(produto) {
@@ -160,6 +286,8 @@ function abrirLightbox(produto) {
 
     lightbox.hidden = false;
     closeLightbox.focus();
+    
+    mostrarProdutosRelacionados(produto);
 }
 
 // Fechar a lightbox

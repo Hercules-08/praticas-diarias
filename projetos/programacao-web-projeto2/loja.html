@@ -72,12 +72,12 @@
 
     <main class="container py-5">
 
-        <section class="text-center mb-5">
-            <h1>Loja Oficial de Fãs - Linkin Park</h1>
-            <p>Descobre álbum e merchandise da banda.</p>
+        <section class="loja-intro text-center mb-5">
+            <h1>Loja Oficial para Fãs - Linkin Park</h1>
+            <p>Descobra seu produto favorito do Linkin Park.</p>
         </section>
 
-        <section class="mb-4" aria-labelledby="titulo-filtro">
+        <section id="filter-section" class="mb-4" aria-labelledby="titulo-filtro">
 
             <h2 id="titulo-filtro">Filtrar produtos</h2>
 
@@ -89,6 +89,18 @@
                 <option value="">Todas as categorias</option>
             </select>
 
+        </section>
+
+        <section id="search-section" class="mb-4" aria-labelledby="titulo-pesquisa">
+            <h2 id="titulo-pesquisa">Pesquisar produtos</h2>
+            <label for="search-product" class="form-label">
+                Nome ou descrição do produto:
+            </label>
+            <input
+                type="search"
+                id="search-product"
+                class="form-control"
+                placeholder="Ex.: Hybrid Theory, T-shirt...">
         </section>
 
         <p id="loading-message" role="status">
@@ -163,6 +175,11 @@
         <p id="lightbox-description"></p>
 
         <p id="lightbox-price"></p>
+
+    <section class="mt-4" aria-labelledby="related-title">
+        <h3 id="related-title">Também poderás gostar</h3>
+        <div id="related-products"></div>
+    </section>
 
     </div>
 </div>
